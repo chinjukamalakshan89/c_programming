@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C Basics: Data Types and Operators</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,sans-serif;background:#f4f6fb;color:#1d2433;line-height:1.5}
+  header{background:#24346b;color:#fff;padding:18px 16px;text-align:center}
+  header h1{margin:0;font-size:1.4rem} header p{margin:4px 0 0;opacity:.85}
+  nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px}
+  main{max-width:900px;margin:auto;padding:0 16px 32px}
+  section{display:none} section.on{display:block}
+  .card{background:#fff;border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:0 1px 4px #0002}
+  h2{margin:0 0 8px;font-size:1.15rem;color:#24346b}
+  button,select,input{font:inherit;padding:7px 11px;border:1px solid #b9c1d9;border-radius:6px;background:#fff;color:inherit;max-width:100%}
+  button{cursor:pointer} button.on,button.go{background:#3553c4;color:#fff;border-color:#3553c4}
+  input.num{width:110px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  code,.mono,pre{font-family:Consolas,Menlo,monospace}
+  pre{background:#1d2433;color:#e8ecf8;padding:12px;border-radius:8px;overflow-x:auto;margin:8px 0}
+  .wrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:.92rem}
+  th,td{border:1px solid #d5daea;padding:6px 8px;text-align:left}
+  th{background:#e9edf9}
+  .msg{padding:8px 12px;border-radius:6px;background:#e8f5e9;margin-top:8px}
+  .msg.warn{background:#fff4dc} .msg.err{background:#fde5e5}
+  .cells{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+  .cell{border:2px solid #3553c4;border-radius:8px;padding:8px 12px;text-align:center;min-width:120px}
+  .cell b{display:block;font-size:1.25rem}
+  .cell small{color:#5a6480;display:block}
+  .bits{display:flex;gap:4px;align-items:center;margin:6px 0;flex-wrap:nowrap;overflow-x:auto}
+  .bits span.lab{width:74px;flex:none;font-weight:600}
+  .bit{width:30px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid #b9c1d9;border-radius:5px;padding:0;background:#fff;font-family:monospace}
+  .bit.one{background:#3553c4;color:#fff}
+  ol.steps li{margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>C Programming: Data Types, Variables and Operators</h1>
+  <p>Change a value, press a button and watch what happens</p>
+</header>
+<nav>
+  <button data-tab="types" class="on">1. Data Types</button>
+  <button data-tab="vars">2. Variables</button>
+  <button data-tab="ops">3. Operators &amp; Precedence</button>
+  <button data-tab="bits">4. Bit-wise Operators</button>
+</nav>
+<main>
+
+<section id="types" class="on">
+  <div class="card">
+    <h2>Basic data types</h2>
+    <p>A data type tells the compiler how much memory to reserve and how to read the bits in it. Sizes below are typical; the C standard allows them to differ. Check yours with <code>sizeof</code>.</p>
+    <div class="row" id="typeButtons"></div>
+    <div id="typeInfo"></div>
+  </div>
+  <div class="card">
+    <h2>Try storing a value</h2>
+    <p>Pick a type above, enter a number and see what the variable actually holds. Try 200 in <code>char</code>, or -1 in <code>unsigned int</code>.</p>
+    <div class="row"><input id="storeVal" value="200" inputmode="decimal" aria-label="Value"><button class="go" id="storeBtn">Store</button></div>
+    <div id="storeOut"></div>
+  </div>
+</section>
+
+<section id="vars">
+  <div class="card">
+    <h2>Declare a variable</h2>
+    <p>A variable is a named memory location whose value can change.</p>
+    <div class="row">
+      <select id="vType" aria-label="Type"><option>int</option><option>char</option><option>float</option><option>double</option></select>
+      <input id="vName" placeholder="name" value="marks" aria-label="Name">
+      <b>=</b>
+      <input id="vVal" class="num" placeholder="value" value="45" aria-label="Value">
+      <button class="go" id="declBtn">Declare</button>
+      <button id="assignBtn">Assign new value</button>
+      <button id="resetBtn">Clear memory</button>
+    </div>
+    <p>Try these names: <code>2ndRank</code>, <code>total marks</code>, <code>float</code>, <code>_sum</code>. For a <code>char</code>, type one character such as <code>A</code>.</p>
+    <div id="vMsg"></div>
+    <div class="cells" id="memory"></div>
+    <pre id="vCode">// your C statements appear here</pre>
+  </div>
+</section>
+
+<section id="ops">
+  <div class="card">
+    <h2>Precedence step by step</h2>
+    <p>All values here are <code>int</code>. Precedence and associativity decide how operands are grouped.</p>
+    <div class="row">a <input class="num" id="va" value="10" inputmode="numeric"> b <input class="num" id="vb" value="3" inputmode="numeric"> c <input class="num" id="vc" value="2" inputmode="numeric"></div>
+    <div class="row"><input id="expr" class="mono" style="flex:1;min-width:200px" value="a + b * c - a / b" aria-label="Expression"><button class="go" id="evalBtn">Evaluate</button></div>
+    <div class="row" id="examples"></div>
+    <div id="evalOut"></div>
+  </div>
+  <div class="card">
+    <h2>Increment: x++ and ++x</h2>
+    <div class="row">x = <input class="num" id="incX" value="5" inputmode="numeric">
+      <button data-inc="x++">y = x++</button><button data-inc="++x">y = ++x</button>
+      <button data-inc="x--">y = x--</button><button data-inc="--x">y = --x</button></div>
+    <div id="incOut"></div>
+  </div>
+  <div class="card">
+    <h2>Precedence table (highest first)</h2>
+    <div class="wrap"><table id="precTable"><tr><th>Level</th><th>Operators</th><th>Kind</th><th>Associativity</th></tr></table></div>
+  </div>
+</section>
+
+<section id="bits">
+  <div class="card">
+    <h2>Bit-wise operators (8 bits)</h2>
+    <p>Click any bit of A or B to flip it, or type a number from 0 to 255. The result is what an <code>unsigned char</code> would store.</p>
+    <div class="row">A <input class="num" id="bA" value="12" inputmode="numeric"> B <input class="num" id="bB" value="10" inputmode="numeric"></div>
+    <div class="row" id="bitOps"></div>
+    <div class="row" id="shiftRow">Shift by <input type="range" id="shift" min="0" max="7" value="1"> <b id="shiftN">1</b></div>
+    <div id="bitView"></div>
+    <div id="bitMsg"></div>
+  </div>
+  <div class="card">
+    <h2>Using bit masks on A</h2>
+    <div class="row">Bit position <select id="pos"></select>
+      <button data-mask="set">Set</button><button data-mask="clear">Clear</button>
+      <button data-mask="toggle">Toggle</button><button data-mask="test">Test</button></div>
+    <div id="maskOut"></div>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const msg = (text, cls='') => `<div class="msg ${cls}">${text}</div>`;
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === b.dataset.tab));
+});
+
+/* ---------- Data types ---------- */
+const TYPES = {
+  'char':         {bytes:1, signed:true,  fmt:'%c', use:'a single character', note:'Whether plain char is signed depends on the compiler. Signed is assumed here.'},
+  'unsigned char':{bytes:1, signed:false, fmt:'%c', use:'small non-negative numbers, raw bytes'},
+  'short':        {bytes:2, signed:true,  fmt:'%hd', use:'small whole numbers'},
+  'int':          {bytes:4, signed:true,  fmt:'%d', use:'whole numbers'},
+  'unsigned int': {bytes:4, signed:false, fmt:'%u', use:'non-negative whole numbers'},
+  'long long':    {bytes:8, signed:true,  fmt:'%lld', use:'very large whole numbers'},
+  'float':        {bytes:4, real:true, fmt:'%f', use:'decimals, about 6-7 significant digits', range:'about ±1.2E-38 to ±3.4E+38'},
+  'double':       {bytes:8, real:true, fmt:'%lf (scanf), %f (printf)', use:'decimals, about 15-16 significant digits', range:'about ±2.2E-308 to ±1.8E+308'}
+};
+let curType = 'char';
+
+function limits(t){
+  const n = BigInt(t.bytes * 8);
+  return t.signed ? [-(1n << (n-1n)), (1n << (n-1n)) - 1n] : [0n, (1n << n) - 1n];
+}
+function showType(name){
+  curType = name;
+  const t = TYPES[name];
+  [...$('typeButtons').children].forEach(b => b.classList.toggle('on', b.textContent === name));
+  const range = t.real ? t.range : limits(t).join(' to ');
+  $('typeInfo').innerHTML = `<div class="wrap"><table>
+    <tr><th>Size</th><td>${t.bytes} byte(s) = ${t.bytes*8} bits</td></tr>
+    <tr><th>Range</th><td>${range}</td></tr>
+    <tr><th>Format specifier</th><td><code>${t.fmt}</code></td></tr>
+    <tr><th>Used for</th><td>${t.use}</td></tr></table></div>
+    <pre>${name} x;\nprintf("%zu", sizeof(x));   // ${t.bytes}</pre>${t.note ? msg(t.note,'warn') : ''}`;
+  $('storeOut').innerHTML = '';
+}
+Object.keys(TYPES).forEach(n => {
+  const b = document.createElement('button');
+  b.textContent = n; b.onclick = () => showType(n);
+  $('typeButtons').appendChild(b);
+});
+
+function store(){
+  const t = TYPES[curType], raw = $('storeVal').value.trim(), out = $('storeOut');
+  if (raw === '' || !isFinite(Number(raw))) { out.innerHTML = msg('Enter a number.','err'); return; }
+  if (t.real) {
+    const v = curType === 'float' ? Math.fround(Number(raw)) : Number(raw);
+    if (!isFinite(v)) { out.innerHTML = msg('Too large for this type.','err'); return; }
+    out.innerHTML = msg(`<code>${curType} x = ${esc(raw)};</code> holds about <b>${v.toPrecision(17)}</b>. Many decimals cannot be stored exactly in binary.`);
+    return;
+  }
+  const isInt = /^[+-]?\d+$/.test(raw);
+  const whole = isInt ? BigInt(raw) : BigInt(Math.trunc(Number(raw)));
+  const [lo,hi] = limits(t);
+  const fits = whole >= lo && whole <= hi;
+  if (!fits && !isInt) { out.innerHTML = msg('Converting an out-of-range decimal to an integer type is undefined behaviour in C.','err'); return; }
+  const stored = t.signed ? BigInt.asIntN(t.bytes*8, whole) : BigInt.asUintN(t.bytes*8, whole);
+  const binary = BigInt.asUintN(t.bytes*8, stored).toString(2).padStart(t.bytes*8,'0').match(/.{8}/g).join(' ');
+  let text = `Stored value: <b>${stored}</b><br>Bits: <code>${binary}</code>`;
+  if (!isInt) text += '<br>The fractional part was discarded.';
+  if (!fits) text += `<br><b>Out of range.</b> The value wrapped around. ${t.signed ? 'For signed types this result is implementation-defined (most compilers do this).' : 'For unsigned types this wrap-around is guaranteed.'}`;
+  if (t.bytes === 1 && stored >= 32n && stored <= 126n) text += `<br>As a character: <code>'${esc(String.fromCharCode(Number(stored)))}'</code>`;
+  out.innerHTML = msg(text, fits ? '' : 'warn');
+}
+$('storeBtn').onclick = store;
+
+/* ---------- Variables ---------- */
+const KEYWORDS = 'auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while'.split(' ');
+let vars = [], code = [], nextAddr = 0x1000;
+
+function nameError(n){
+  if (!n) return 'A variable needs a name.';
+  if (/^\d/.test(n)) return 'A name cannot begin with a digit.';
+  if (/\s/.test(n)) return 'A name cannot contain spaces.';
+  if (!/^[A-Za-z_]\w*$/.test(n)) return 'Only letters, digits and underscore are allowed.';
+  if (KEYWORDS.includes(n)) return `"${n}" is a keyword and cannot be used as a name.`;
+  return '';
+}
+function readValue(type, s){
+  if (type === 'char') {
+    const c = s.replace(/^'(.)'$/, '$1');
+    return /^[ -~]$/.test(c) && c !== "'" && c !== '\\' ? {lit:`'${c}'`, shown:`'${c}' (ASCII ${c.charCodeAt(0)})`} : null;
+  }
+  s = s.trim();
+  if (type === 'int') {
+    if (!/^-?(0|[1-9]\d*)$/.test(s) || Number(s) > 2147483647 || Number(s) < -2147483648) return null;
+    return {lit:s, shown:s};
+  }
+  if (!/^-?(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+  const v = type === 'float' ? Math.fround(Number(s)) : Number(s);
+  if (!isFinite(v)) return null;
+  const lit = (s.includes('.') ? s : s + '.0') + (type === 'float' ? 'f' : '');
+  return {lit, shown: String(Number(v.toPrecision(type === 'float' ? 7 : 15)))};
+}
+function drawMemory(changed){
+  $('memory').innerHTML = vars.map(v => `<div class="cell" ${v.name===changed?'style="background:#fff4dc"':''}>
+    <small>${v.type} ${esc(v.name)}</small><b>${esc(v.shown)}</b><small>address 0x${v.addr.toString(16).toUpperCase()} · ${v.size} byte(s)</small></div>`).join('');
+  $('vCode').textContent = code.join('\n') || '// your C statements appear here';
+}
+function declare(isAssign){
+  const name = $('vName').value.trim(), type = $('vType').value, raw = $('vVal').value;
+  const found = vars.find(v => v.name === name);
+  const fail = t => $('vMsg').innerHTML = msg(esc(t),'err');
+  const bad = nameError(name);
+  if (bad) return fail(bad);
+  if (isAssign && !found) return fail(`"${name}" has not been declared yet.`);
+  if (!isAssign && found) return fail(`"${name}" is already declared in this scope. Use "Assign new value".`);
+  const useType = isAssign ? found.type : type;
+  const val = readValue(useType, raw);
+  if (!val) return fail(`Enter a valid ${useType} value. (This demo does not do automatic type conversion.)`);
+  if (isAssign) {
+    const old = found.shown;
+    found.shown = val.shown;
+    code.push(`${name} = ${val.lit};`);
+    $('vMsg').innerHTML = msg(esc(`Same address, new value: ${old} became ${val.shown}.`));
+  } else {
+    const size = TYPES[type].bytes;
+    nextAddr = Math.ceil(nextAddr / size) * size;
+    vars.push({name, type, size, addr:nextAddr, shown:val.shown});
+    nextAddr += size;
+    code.push(`${type} ${name} = ${val.lit};`);
+    $('vMsg').innerHTML = msg(esc(`${size} byte(s) reserved for ${name}. Addresses are illustrative.`));
+  }
+  drawMemory(name);
+}
+$('declBtn').onclick = () => declare(false);
+$('assignBtn').onclick = () => declare(true);
+$('resetBtn').onclick = () => { vars=[]; code=[]; nextAddr=0x1000; $('vMsg').innerHTML=''; drawMemory(); };
+
+/* ---------- Operators and precedence ---------- */
+const BIN = {'*':10,'/':10,'%':10,'+':9,'-':9,'<<':8,'>>':8,'<':7,'<=':7,'>':7,'>=':7,'==':6,'!=':6,'&':5,'^':4,'|':3,'&&':2,'||':1};
+const INT_MIN = -2147483648, INT_MAX = 2147483647;
+
+function tokenize(s){
+  const re = /\s*(\+\+|--|<<=|>>=|<<|>>|<=|>=|==|!=|&&|\|\||[-+*\/%&|^]=|[-+*\/%<>&|^!~()?:=]|[A-Za-z_]\w*|\d+|\S)/y;
+  const out = []; let m;
+  while ((m = re.exec(s))) out.push(m[1]);
+  return out;
+}
+function parse(src, env){
+  const t = tokenize(src); let i = 0;
+  const need = x => { if (t[i] !== x) throw `Expected "${x}"`; i++; };
+  function ternary(){
+    const c = binary(1);
+    if (t[i] !== '?') return c;
+    i++; const a = ternary(); need(':'); const b = ternary();
+    return {k:'tern', c, a, b};
+  }
+  function binary(min){
+    let left = unary();
+    while (BIN[t[i]] >= min) {
+      const op = t[i++];
+      left = {k:'bin', op, l:left, r:binary(BIN[op]+1)};
+    }
+    return left;
+  }
+  function unary(){
+    const x = t[i];
+    if (['+','-','!','~'].includes(x)) { i++; return {k:'un', op:x, a:unary()}; }
+    if (x === '(') { i++; const n = ternary(); need(')'); n.paren = true; return n; }
+    if (x === undefined) throw 'The expression is incomplete';
+    if (/^\d+$/.test(x)) {
+      if (x.length > 1 && x[0] === '0') throw 'A leading 0 means octal in C. Please use decimal here';
+      if (Number(x) > INT_MAX) throw `${x} does not fit in int`;
+      i++; return {k:'num', v:Number(x)};
+    }
+    if (Object.prototype.hasOwnProperty.call(env, x)) { i++; return {k:'var', name:x}; }
+    throw `"${x}" is not supported here. Use a, b, c, numbers and operators`;
+  }
+  const tree = ternary();
+  if (i < t.length) throw `Unexpected "${t[i]}" (assignment, ++ and -- are not supported in this box)`;
+  return tree;
+}
+function show(n, full){
+  let s;
+  if (n.k === 'num') return String(n.v);
+  if (n.k === 'var') return n.name;
+  if (n.k === 'un') { const a = show(n.a, full); s = n.op + (/^[-+]/.test(a) ? ' ' : '') + a; }
+  else if (n.k === 'bin') s = `${show(n.l,full)} ${n.op} ${show(n.r,full)}`;
+  else s = `${show(n.c,full)} ? ${show(n.a,full)} : ${show(n.b,full)}`;
+  return full || n.paren ? `(${s})` : s;
+}
+function check(v){
+  if (v < INT_MIN || v > INT_MAX) throw 'Signed integer overflow: undefined behaviour in C';
+  return v + 0;
+}
+function apply(op, x, y){
+  if ((op === '/' || op === '%') && y === 0) throw 'Division by zero: undefined behaviour in C';
+  if ((op === '<<' || op === '>>') && (y < 0 || y > 31)) throw 'Shift count must be 0 to 31 for a 32-bit int';
+  if ((op === '/' || op === '%') && x === INT_MIN && y === -1) throw 'Signed integer overflow: undefined behaviour in C';
+  if (op === '<<' && x < 0) throw 'Left-shifting a negative value is undefined behaviour in C';
+  switch(op){
+    case '*': return check(Number(BigInt(x) * BigInt(y)));
+    case '/': return check(Math.trunc(x / y));
+    case '%': return x % y + 0;
+    case '+': return check(x + y);
+    case '-': return check(x - y);
+    case '<<': return check(x * 2 ** y);
+    case '>>': return x >> y;
+    case '<': return +(x < y);
+    case '<=': return +(x <= y);
+    case '>': return +(x > y);
+    case '>=': return +(x >= y);
+    case '==': return +(x === y);
+    case '!=': return +(x !== y);
+    case '&': return x & y;
+    case '^': return x ^ y;
+    case '|': return x | y;
+  }
+}
+/* performs exactly one operation and returns [newNode, explanation] */
+function step(n){
+  const num = (v, from) => ({k:'num', v, paren:false, from});
+  if (n.k === 'un') {
+    if (n.a.k !== 'num') { const [a,w] = step(n.a); return [{...n, a}, w]; }
+    const v = n.op === '-' ? check(-n.a.v) : n.op === '+' ? n.a.v : n.op === '!' ? +!n.a.v : ~n.a.v;
+    return [num(v), `unary ${n.op} on ${n.a.v} gives ${v}`];
+  }
+  if (n.k === 'bin') {
+    if (n.l.k !== 'num') { const [l,w] = step(n.l); return [{...n, l}, w]; }
+    if (n.op === '&&' && !n.l.v) return [num(0), 'left side of && is 0, so the right side is skipped (short-circuit)'];
+    if (n.op === '||' && n.l.v) return [num(1), 'left side of || is non-zero, so the right side is skipped (short-circuit)'];
+    if (n.r.k !== 'num') { const [r,w] = step(n.r); return [{...n, r}, w]; }
+    const v = (n.op === '&&' || n.op === '||') ? +!!n.r.v : apply(n.op, n.l.v, n.r.v);
+    return [num(v), `${n.l.v} ${n.op} ${n.r.v} gives ${v}`];
+  }
+  if (n.c.k !== 'num') { const [c,w] = step(n.c); return [{...n, c}, w]; }
+  const chosen = n.c.v ? n.a : n.b;
+  return [{...chosen, paren: chosen.k !== 'num'}, `condition is ${n.c.v ? 'true' : 'false'}, so the ${n.c.v ? 'first' : 'second'} branch is chosen`];
+}
+function substitute(n, env){
+  if (n.k === 'var') return {k:'num', v:env[n.name]};
+  const copy = {...n};
+  for (const key of ['a','b','c','l','r']) if (copy[key]) copy[key] = substitute(copy[key], env);
+  if (copy.k === 'num') copy.paren = false;
+  return copy;
+}
+function evaluate(){
+  const out = $('evalOut');
+  try {
+    const env = {};
+    for (const k of ['a','b','c']) {
+      const s = $('v'+k).value.trim();
+      if (!/^-?\d+$/.test(s) || Number(s) < INT_MIN || Number(s) > INT_MAX) throw `Enter a whole number that fits in int for ${k}`;
+      env[k] = Number(s);
+    }
+    let tree = parse($('expr').value, env);
+    const grouped = show(tree, true);
+    tree = substitute(tree, env);
+    const steps = [`<code>${esc(show(tree))}</code> (values substituted)`];
+    while (tree.k !== 'num') {
+      const [next, why] = step(tree);
+      tree = next;
+      steps.push(`<code>${esc(show(tree))}</code><br><small>${esc(why)}</small>`);
+    }
+    out.innerHTML = msg(`How C groups it: <code>${esc(grouped)}</code>`, 'warn') +
+      `<ol class="steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol>` + msg(`Result: <b>${tree.v}</b>`) +
+      '<p><small>Note: for most operators C does not fix which operand is evaluated first. Only the grouping is fixed. &amp;&amp;, || and ?: do evaluate left side first.</small></p>';
+  } catch (e) { out.innerHTML = msg(esc(e), 'err'); }
+}
+$('evalBtn').onclick = evaluate;
+['a + b * c - a / b','(a + b) * c','a % b * c','a > b && b > c','a & b == 2','a << 1 + c','!a || b - 3','a > b ? a : b'].forEach(x => {
+  const b = document.createElement('button');
+  b.textContent = x; b.className = 'mono';
+  b.onclick = () => { $('expr').value = x; evaluate(); };
+  $('examples').appendChild(b);
+});
+
+document.querySelectorAll('[data-inc]').forEach(btn => btn.onclick = () => {
+  const s = $('incX').value.trim(), op = btn.dataset.inc;
+  const x = Number(s), up = op.includes('+'), pre = op[0] !== 'x';
+  if (!/^-?\d+$/.test(s) || x <= INT_MIN || x >= INT_MAX) { $('incOut').innerHTML = msg('Enter a smaller whole number.','err'); return; }
+  const nx = up ? x+1 : x-1, y = pre ? nx : x;
+  $('incOut').innerHTML = `<pre>int x = ${x}, y;\ny = ${op};\n// x = ${nx}, y = ${y}</pre>` +
+    msg(pre ? 'Prefix: x changes first, then the new value is used.' : 'Postfix: the old value is used, and x also changes.');
+});
+
+[['1','() [] -> . x++ x--','Postfix','Left to right'],
+ ['2','++x --x + - ! ~ (type) * & sizeof','Unary','Right to left'],
+ ['3','* / %','Multiplicative','Left to right'],['4','+ -','Additive','Left to right'],
+ ['5','<< >>','Shift','Left to right'],['6','< <= > >=','Relational','Left to right'],
+ ['7','== !=','Equality','Left to right'],['8','&','Bit-wise AND','Left to right'],
+ ['9','^','Bit-wise XOR','Left to right'],['10','|','Bit-wise OR','Left to right'],
+ ['11','&&','Logical AND','Left to right'],['12','||','Logical OR','Left to right'],
+ ['13','?:','Conditional','Right to left'],['14','= += -= *= /= %= &= ^= |= <<= >>=','Assignment','Right to left'],
+ ['15',',','Comma','Left to right']].forEach(r => {
+  const tr = $('precTable').insertRow();
+  r.forEach((c,i) => { const td = tr.insertCell(); if (i === 1) td.className = 'mono'; td.textContent = c; });
+});
+
+/* ---------- Bit-wise ---------- */
+const BITOPS = {'A & B':'AND: 1 only when both bits are 1','A | B':'OR: 1 when at least one bit is 1','A ^ B':'XOR: 1 when the bits differ','~A':'NOT: every bit is flipped','A << n':'Left shift: bits move left, zeros enter on the right','A >> n':'Right shift: bits move right, zeros enter on the left (unsigned)'};
+let bitOp = 'A & B';
+const byte = id => Math.min(255, Math.max(0, Math.trunc(Number($(id).value)) || 0));
+
+function bitRow(label, value, id){
+  let h = `<div class="bits"><span class="lab">${label}</span>`;
+  for (let i = 7; i >= 0; i--) {
+    const bit = (value >> i) & 1, cls = `bit ${bit ? 'one' : ''}`;
+    h += id ? `<button class="${cls}" data-id="${id}" data-i="${i}" aria-label="${label} bit ${i}">${bit}</button>` : `<span class="${cls}">${bit}</span>`;
+  }
+  return h + `<b>&nbsp;= ${value}</b></div>`;
+}
+function drawBits(){
+  const a = byte('bA'), b = byte('bB'), n = Number($('shift').value);
+  const full = {'A & B':a&b,'A | B':a|b,'A ^ B':a^b,'~A':~a,'A << n':a<<n,'A >> n':a>>n}[bitOp];
+  const shifting = bitOp.includes('n'), usesB = bitOp.includes('B');
+  $('shiftRow').style.display = shifting ? 'flex' : 'none';
+  $('shiftN').textContent = n;
+  $('bitView').innerHTML = bitRow('A', a, 'bA') + (usesB ? bitRow('B', b, 'bB') : '') + '<hr>' + bitRow(bitOp.replace('n', n), full & 255);
+  let note = BITOPS[bitOp] + '.';
+  if (bitOp === '~A') note += ` As an int, ~A is ${full}; storing it in unsigned char keeps the low 8 bits.`;
+  if (bitOp === 'A << n') note += ` As an int the result is ${full}${full > 255 ? '; the bits above position 7 are lost in an unsigned char' : ''}.`;
+  if (bitOp === 'A >> n') note += ` This equals A / ${2**n} with the remainder dropped.`;
+  $('bitMsg').innerHTML = msg(note);
+  document.querySelectorAll('#bitView button').forEach(el => el.onclick = () => {
+    $(el.dataset.id).value = byte(el.dataset.id) ^ (1 << Number(el.dataset.i));
+    $('maskOut').innerHTML = ''; drawBits();
+  });
+}
+Object.keys(BITOPS).forEach(op => {
+  const btn = document.createElement('button');
+  btn.textContent = op; btn.className = 'mono' + (op === bitOp ? ' on' : '');
+  btn.onclick = () => { bitOp = op; [...$('bitOps').children].forEach(x => x.classList.toggle('on', x === btn)); drawBits(); };
+  $('bitOps').appendChild(btn);
+});
+['bA','bB'].forEach(id => {
+  $(id).oninput = () => { $('maskOut').innerHTML = ''; drawBits(); };
+  $(id).onchange = () => { $(id).value = byte(id); drawBits(); };
+});
+$('shift').oninput = drawBits;
+for (let i = 0; i < 8; i++) $('pos').add(new Option(i, i));
+
+document.querySelectorAll('[data-mask]').forEach(btn => btn.onclick = () => {
+  const a = byte('bA'), p = Number($('pos').value), m = 1 << p;
+  const kind = btn.dataset.mask;
+  const [stmt, res] = {
+    set:    [`A = A | (1 << ${p});`,  a | m],
+    clear:  [`A = A & ~(1 << ${p});`, a & ~m],
+    toggle: [`A = A ^ (1 << ${p});`,  a ^ m],
+    test:   [`(A & (1 << ${p})) != 0`, +((a & m) !== 0)]
+  }[kind];
+  if (kind !== 'test') { $('bA').value = res; drawBits(); }
+  $('maskOut').innerHTML = `<pre>${esc(stmt)}</pre>` + msg(kind === 'test'
+    ? `Bit ${p} of ${a} is <b>${res ? 'ON (result 1)' : 'OFF (result 0)'}</b>. A is unchanged.`
+    : `A changed from <b>${a}</b> to <b>${res}</b>.`);
+});
+
+showType('char');
+drawBits();
+evaluate();
+</script>
+</body>
+</html>
