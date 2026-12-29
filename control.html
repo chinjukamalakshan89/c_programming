@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control Statements in C</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, "Segoe UI", Arial, sans-serif; background: #f1f5f9; color: #0f172a; line-height: 1.5; }
+  header { background: #1e3a8a; color: #fff; padding: 18px 16px; text-align: center; }
+  header p { opacity: .85; font-size: .95rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 14px; }
+  button { font: inherit; cursor: pointer; border: 1px solid #94a3b8; background: #fff; color: #0f172a; border-radius: 8px; padding: 7px 14px; }
+  button:hover:not(:disabled) { border-color: #1d4ed8; }
+  button:disabled { opacity: .45; cursor: default; }
+  nav button.active, button.primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+  main { max-width: 1050px; margin: 0 auto; padding: 0 16px 30px; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.1); margin-bottom: 14px; }
+  .card h2 { font-size: 1.2rem; color: #1e3a8a; }
+  h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: #64748b; margin-bottom: 8px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .controls label { font-size: .9rem; }
+  input[type=number] { font: inherit; width: 80px; padding: 5px 8px; border: 1px solid #94a3b8; border-radius: 6px; margin-left: 4px; }
+  .grid { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: minmax(0,1fr); } }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: .9rem; }
+  #code { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 10px 0; overflow-x: auto; }
+  #code div { white-space: pre; padding: 1px 12px; border-left: 4px solid transparent; }
+  #code div.now { background: #334155; border-left-color: #facc15; }
+  #explain { min-height: 52px; font-size: 1.02rem; }
+  .badge { display: inline-block; padding: 2px 12px; border-radius: 20px; font-weight: 700; font-size: .85rem; margin-bottom: 6px; }
+  .true { background: #dcfce7; color: #166534; }
+  .false { background: #fee2e2; color: #991b1b; }
+  #vars { display: flex; flex-wrap: wrap; gap: 8px; min-height: 58px; }
+  .var { border: 2px solid #93c5fd; border-radius: 8px; padding: 4px 14px; text-align: center; min-width: 64px; }
+  .var small { display: block; color: #64748b; }
+  .var b { font-size: 1.25rem; }
+  .var.changed { background: #fef9c3; border-color: #eab308; }
+  #output { background: #020617; color: #4ade80; border-radius: 8px; padding: 10px 12px; min-height: 110px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #progress { font-size: .85rem; color: #64748b; margin-left: auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Control Statements in C</h1>
+  <p>Choose a topic, change the values, and watch the program run line by line.</p>
+</header>
+<nav id="nav"></nav>
+<main>
+  <section class="card">
+    <h2 id="title"></h2>
+    <p id="about"></p>
+  </section>
+  <section class="card controls">
+    <span id="inputs" class="controls"></span>
+    <button id="reset">Reset</button>
+    <button id="back">Back</button>
+    <button id="step" class="primary">Step</button>
+    <button id="play">Play</button>
+    <label>Speed <input type="range" id="speed" min="1" max="5" value="2"></label>
+    <span id="progress"></span>
+  </section>
+  <div class="grid">
+    <section class="card">
+      <h3>Program</h3>
+      <pre id="code"></pre>
+    </section>
+    <div>
+      <section class="card"><h3>What is happening</h3><div id="badge"></div><p id="explain" aria-live="polite"></p></section>
+      <section class="card"><h3>Variables</h3><div id="vars"></div></section>
+      <section class="card"><h3>Output</h3><pre id="output"></pre></section>
+    </div>
+  </div>
+</main>
+
+<script>
+/* Each topic has: code lines (with {input} placeholders) and run(), which records the steps.
+   s(line, explanation, conditionResult) takes a snapshot; p(text) prints. */
+const topics = [
+{
+  name: "if", about: "The block runs only when the condition is true. Otherwise it is skipped.",
+  inputs: [["marks", 65, 0, 100]],
+  code: ['int marks = {marks};', 'if (marks >= 40) {', '    printf("Passed\\n");', '}', 'printf("Done\\n");'],
+  run({marks}, s, p, v) {
+    v.marks = marks; s(0, `marks is set to ${marks}.`);
+    const c = marks >= 40; s(1, `Is ${marks} >= 40?`, c);
+    if (c) { p("Passed\n"); s(2, "The condition is true, so the block runs."); }
+    p("Done\n"); s(4, "This line is outside the if, so it always runs.");
+  }
+},
+{
+  name: "if-else", about: "Exactly one of two blocks runs: the if block when true, the else block when false.",
+  inputs: [["n", 7, -999, 999]],
+  code: ['int n = {n};', 'if (n % 2 == 0) {', '    printf("Even\\n");', '} else {', '    printf("Odd\\n");', '}'],
+  run({n}, s, p, v) {
+    v.n = n; s(0, `n is set to ${n}.`);
+    const c = n % 2 === 0; s(1, `Is the remainder of ${n} / 2 equal to 0?`, c);
+    if (c) { p("Even\n"); s(2, "True: the if block runs and else is skipped."); }
+    else { s(3, "False: control jumps to else."); p("Odd\n"); s(4, "The else block runs."); }
+  }
+},
+{
+  name: "nested if", about: "An if inside another if. The inner condition is checked only when the outer one is true.",
+  inputs: [["age", 20, 0, 120], ["weight", 55, 0, 200]],
+  code: ['int age = {age}, weight = {weight};', 'if (age >= 18) {', '    if (weight >= 50) {', '        printf("Can donate blood\\n");', '    } else {', '        printf("Underweight\\n");', '    }', '} else {', '    printf("Under age\\n");', '}'],
+  run({age, weight}, s, p, v) {
+    v.age = age; v.weight = weight; s(0, "Two variables are set.");
+    const a = age >= 18; s(1, `Outer test: is ${age} >= 18?`, a);
+    if (!a) { p("Under age\n"); s(8, "Outer test failed, so the inner if is never checked."); return; }
+    const w = weight >= 50; s(2, `Inner test: is ${weight} >= 50?`, w);
+    if (w) { p("Can donate blood\n"); s(3, "Both conditions are true."); }
+    else { p("Underweight\n"); s(5, "Outer is true but inner is false."); }
+  }
+},
+{
+  name: "switch", about: "Jumps to the case that matches a value. Without break, execution falls through to the next case. Set 'use break' to 0 to see this.",
+  inputs: [["day", 2, 0, 9], ["use break", 1, 0, 1]],
+  code: null,
+  build(x) {
+    const b = x["use break"] ? "        break;" : "        /* no break */";
+    return [`int day = ${x.day};`, 'switch (day) {', '    case 1:', '        printf("Monday\\n");', b, '    case 2:', '        printf("Tuesday\\n");', b, '    case 3:', '        printf("Wednesday\\n");', b, '    default:', '        printf("Another day\\n");', '}', 'printf("End\\n");'];
+  },
+  run(x, s, p, v) {
+    v.day = x.day; s(0, `day is set to ${x.day}.`);
+    s(1, `switch looks for a case equal to ${x.day}.`);
+    const names = ["Monday", "Tuesday", "Wednesday"];
+    const known = x.day >= 1 && x.day <= 3;
+    let i = known ? x.day - 1 : 3;
+    s(2 + i * 3, known ? `case ${x.day} matches. Jump here.` : "No case matches. Jump to default.");
+    for (; i < 3; i++) {
+      p(names[i] + "\n"); s(3 + i * 3, `Prints ${names[i]}.`);
+      if (x["use break"]) { s(4 + i * 3, "break leaves the switch."); break; }
+      s(4 + i * 3, "No break, so execution falls through to the next label.");
+    }
+    if (i === 3) { p("Another day\n"); s(12, "The default block runs."); }
+    p("End\n"); s(14, "The statement after the switch runs.");
+  }
+},
+{
+  name: "while", about: "Entry-controlled loop: the condition is tested before each round, so the body may run zero times.",
+  inputs: [["n", 4, 0, 20]],
+  code: ['int i = 1, n = {n};', 'while (i <= n) {', '    printf("%d ", i);', '    i++;', '}', 'printf("\\nDone\\n");'],
+  run({n}, s, p, v) {
+    v.i = 1; v.n = n; s(0, "Initialise the variables.");
+    while (true) {
+      const c = v.i <= n; s(1, `Is ${v.i} <= ${n}?`, c);
+      if (!c) break;
+      p(v.i + " "); s(2, `Print ${v.i}.`);
+      v.i++; s(3, `i becomes ${v.i}. Go back to the test.`);
+    }
+    p("\nDone\n"); s(5, "The loop has ended.");
+  }
+},
+{
+  name: "do-while", about: "Exit-controlled loop: the body runs first and the condition is tested afterwards, so it runs at least once. Try n = 0.",
+  inputs: [["n", 4, 0, 20]],
+  code: ['int i = 1, n = {n};', 'do {', '    printf("%d ", i);', '    i++;', '} while (i <= n);', 'printf("\\nDone\\n");'],
+  run({n}, s, p, v) {
+    v.i = 1; v.n = n; s(0, "Initialise the variables.");
+    let c;
+    do {
+      s(1, "Enter the body without testing anything.");
+      p(v.i + " "); s(2, `Print ${v.i}.`);
+      v.i++; s(3, `i becomes ${v.i}.`);
+      c = v.i <= n; s(4, `Is ${v.i} <= ${n}?`, c);
+    } while (c);
+    p("\nDone\n"); s(5, "The loop has ended.");
+  }
+},
+{
+  name: "for", about: "Initialisation, condition and update are written together. Order: initialise, test, body, update, test again.",
+  inputs: [["n", 5, 0, 20]],
+  code: ['int i, sum = 0, n = {n};', 'for (i = 1; i <= n; i++) {', '    sum += i;', '}', 'printf("Sum = %d\\n", sum);'],
+  run({n}, s, p, v) {
+    v.i = "?"; v.sum = 0; v.n = n; s(0, "i has no value yet.");
+    v.i = 1; s(1, "Initialisation: i = 1 (done only once).");
+    while (true) {
+      const c = v.i <= n; s(1, `Condition: is ${v.i} <= ${n}?`, c);
+      if (!c) break;
+      v.sum += v.i; s(2, `Add ${v.i} to sum.`);
+      v.i++; s(1, `Update: i++ makes i = ${v.i}.`);
+    }
+    p(`Sum = ${v.sum}\n`); s(4, "Print the result.");
+  }
+},
+{
+  name: "break & continue", about: "continue skips the rest of the current round. break leaves the loop completely.",
+  inputs: [["skip", 3, 1, 10], ["stop", 6, 1, 10]],
+  code: ['for (int i = 1; i <= 10; i++) {', '    if (i == {skip})', '        continue;', '    if (i == {stop})', '        break;', '    printf("%d ", i);', '}', 'printf("\\nAfter loop\\n");'],
+  run({skip, stop}, s, p, v) {
+    v.i = 1; s(0, "Start with i = 1.");
+    while (true) {
+      const c = v.i <= 10; s(0, `Is ${v.i} <= 10?`, c);
+      if (!c) break;
+      s(1, `Is i == ${skip}?`, v.i === skip);
+      if (v.i === skip) { s(2, "continue: skip the rest and go to i++."); v.i++; s(0, `i becomes ${v.i}.`); continue; }
+      s(3, `Is i == ${stop}?`, v.i === stop);
+      if (v.i === stop) { s(4, "break: exit the loop now."); break; }
+      p(v.i + " "); s(5, `Print ${v.i}.`);
+      v.i++; s(0, `i becomes ${v.i}.`);
+    }
+    p("\nAfter loop\n"); s(7, "Execution continues after the loop.");
+  }
+},
+{
+  name: "nested loops", about: "A loop inside a loop. The inner loop runs completely for every single round of the outer loop.",
+  inputs: [["rows", 4, 1, 8]],
+  code: ['int i, j, rows = {rows};', 'for (i = 1; i <= rows; i++) {', '    for (j = 1; j <= i; j++) {', '        printf("* ");', '    }', '    printf("\\n");', '}'],
+  run({rows}, s, p, v) {
+    v.i = "?"; v.j = "?"; v.rows = rows; s(0, "Declare the variables.");
+    for (v.i = 1; ; v.i++) {
+      const c = v.i <= rows; s(1, `Outer loop: is ${v.i} <= ${rows}?`, c);
+      if (!c) break;
+      for (v.j = 1; ; v.j++) {
+        const d = v.j <= v.i; s(2, `Inner loop: is ${v.j} <= ${v.i}?`, d);
+        if (!d) break;
+        p("* "); s(3, `Row ${v.i}: print star number ${v.j}.`);
+      }
+      p("\n"); s(5, "Inner loop finished. Move to a new line.");
+    }
+    s(6, "Both loops are complete.");
+  }
+}
+];
+
+const $ = id => document.getElementById(id);
+let topic, steps = [], pos = 0, timer = null;
+
+function stop() {
+  clearInterval(timer); timer = null;
+  $("play").textContent = "Play";
+}
+
+function select(t) {
+  topic = t;
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.textContent === t.name));
+  $("title").textContent = t.name;
+  $("about").textContent = t.about;
+  $("inputs").innerHTML = t.inputs.map(([n, val, min, max]) =>
+    `<label>${n} <input type="number" data-name="${n}" value="${val}" min="${min}" max="${max}"></label>`).join("");
+  $("inputs").querySelectorAll("input").forEach(el => el.addEventListener("change", load));
+  load();
+}
+
+function load() {
+  stop();
+  const values = {};
+  $("inputs").querySelectorAll("input").forEach(el => {
+    let n = Math.trunc(Number(el.value)) || 0;          // whole numbers within range only
+    n = Math.min(Number(el.max), Math.max(Number(el.min), n));
+    el.value = n;
+    values[el.dataset.name] = n;
+  });
+  const lines = topic.build ? topic.build(values)
+    : topic.code.map(l => l.replace(/\{(\w+)\}/g, (m, k) => k in values ? values[k] : m));
+  $("code").replaceChildren(...lines.map(l => {
+    const d = document.createElement("div"); d.textContent = l; return d;
+  }));
+
+  const vars = {};
+  let out = "";
+  steps = [{ line: -1, text: "Press Step or Play to start.", vars: {}, out: "" }];
+  topic.run(values,
+    (line, text, cond) => steps.push({ line, text, cond, vars: { ...vars }, out }),
+    t => out += t, vars);
+  pos = 0;
+  show();
+}
+
+function show() {
+  const st = steps[pos], prev = pos > 0 ? steps[pos - 1].vars : {};
+  [...$("code").children].forEach((d, i) => d.classList.toggle("now", i === st.line));
+  $("explain").textContent = st.text;
+  $("badge").innerHTML = st.cond === undefined ? "" :
+    `<span class="badge ${st.cond}">${st.cond ? "TRUE" : "FALSE"}</span>`;
+  $("vars").innerHTML = Object.entries(st.vars).map(([k, val]) =>
+    `<div class="var ${prev[k] !== val ? "changed" : ""}"><small>${k}</small><b>${val}</b></div>`).join("");
+  $("output").textContent = st.out;
+  $("progress").textContent = `Step ${pos} of ${steps.length - 1}`;
+  $("back").disabled = pos === 0;
+  $("step").disabled = pos === steps.length - 1;
+}
+
+function forward() {
+  if (pos < steps.length - 1) { pos++; show(); }
+  if (pos === steps.length - 1) stop();
+}
+
+function play() {
+  if (timer) return stop();
+  if (pos === steps.length - 1) { pos = 0; show(); }
+  timer = setInterval(forward, [1600, 1100, 750, 450, 220][$("speed").value - 1]);
+  $("play").textContent = "Pause";
+}
+
+$("step").onclick = () => { stop(); forward(); };
+$("back").onclick = () => { stop(); if (pos > 0) { pos--; show(); } };
+$("reset").onclick = load;
+$("play").onclick = play;
+$("speed").oninput = () => { if (timer) { stop(); play(); } };
+
+topics.forEach(t => {
+  const b = document.createElement("button");
+  b.textContent = t.name;
+  b.onclick = () => select(t);
+  $("nav").appendChild(b);
+});
+select(topics[0]);
+</script>
+</body>
+</html>
