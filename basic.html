@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C Fundamentals</title>
+<style>
+  :root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--mute:#5b6478;--main:#2f4bd0;--line:#dfe3ee;--ok:#13794a;--okbg:#e3f6ec;--bad:#b3261e;--badbg:#fdeceb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  header{background:var(--main);color:#fff;text-align:center;padding:22px 16px}
+  header h1{margin:0;font-size:1.6rem}
+  header p{margin:4px 0 0;opacity:.9}
+  nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px}
+  button:hover{border-color:var(--main)}
+  button.active{background:var(--main);color:#fff;border-color:var(--main)}
+  main{max-width:860px;margin:0 auto;padding:0 16px 40px}
+  section{display:none}
+  section.show{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+  h2{margin-top:0;color:var(--main)}
+  h3{margin:0 0 10px}
+  input{font:1.05rem Consolas,monospace;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:8px}
+  input:focus{outline:none;border-color:var(--main)}
+  code,pre{font-family:Consolas,monospace;background:#eef1fa;border-radius:5px}
+  code{padding:1px 5px}
+  pre{padding:12px;overflow-x:auto}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .row button{font-family:Consolas,monospace}
+  .result{margin-top:10px;padding:12px;border-radius:8px;background:#eef1fa}
+  .result.ok{background:var(--okbg);color:var(--ok)}
+  .result.bad{background:var(--badbg);color:var(--bad)}
+  .result ul{margin:6px 0 0;padding-left:20px}
+  .small{color:var(--mute);font-size:.92rem}
+  .kw{min-width:90px}
+</style>
+</head>
+<body>
+<header>
+  <h1>C Fundamentals: Interactive Demo</h1>
+  <p>Character Set · Constants · Identifiers · Keywords</p>
+</header>
+
+<nav id="nav">
+  <button class="active" data-t="chars">Character Set</button>
+  <button data-t="consts">Constants</button>
+  <button data-t="ids">Identifiers</button>
+  <button data-t="keys">Keywords</button>
+  <button data-t="quiz">Quiz</button>
+</nav>
+
+<main>
+  <section id="chars" class="show">
+    <div class="card">
+      <h2>Character Set</h2>
+      <p>The character set is the collection of characters that can be used to write a C program. Click a group, then click any character to see its ASCII code.</p>
+      <div class="row" id="groups"></div>
+      <div class="row" id="charList"></div>
+      <div class="result" id="charInfo">Select a character.</div>
+    </div>
+    <div class="card">
+      <h3>Analyse a line of code</h3>
+      <input id="charInput" value="int a1 = 25;" aria-label="Line of code">
+      <div class="result" id="charCount"></div>
+    </div>
+  </section>
+
+  <section id="consts">
+    <div class="card">
+      <h2>Constants</h2>
+      <p>A constant is a fixed value that does not change while the program runs. Types: <b>integer</b>, <b>floating point</b>, <b>character</b> and <b>string</b>.</p>
+      <h3>Identify the constant</h3>
+      <input id="constInput" placeholder="Type a constant, e.g. 100 or 'A'" aria-label="Constant">
+      <div class="row" id="constEx"></div>
+      <div class="result" id="constResult">Type a value or pick an example.</div>
+    </div>
+    <div class="card">
+      <h3>Symbolic and const constants</h3>
+      <pre>#define PI 3.14159      /* symbolic constant */
+const int MAX = 100;    /* const qualifier   */</pre>
+      <p>Try to change a constant:</p>
+      <button id="tryChange">Run MAX = 200;</button>
+      <div class="result" id="changeResult">MAX is 100.</div>
+    </div>
+  </section>
+
+  <section id="ids">
+    <div class="card">
+      <h2>Identifiers</h2>
+      <p>Identifiers are the names given to variables, functions, arrays and other program elements.</p>
+      <h3>Check your identifier</h3>
+      <input id="idInput" placeholder="Type a name, e.g. total_marks" aria-label="Identifier">
+      <div class="row" id="idEx"></div>
+      <div class="result" id="idResult">The rules will be checked as you type.</div>
+      <p class="small">C is case sensitive: <code>sum</code>, <code>Sum</code> and <code>SUM</code> are three different identifiers.</p>
+    </div>
+  </section>
+
+  <section id="keys">
+    <div class="card">
+      <h2>Keywords</h2>
+      <p>Keywords are reserved words with a fixed meaning. They cannot be used as identifiers. ANSI C (C89) has <b>32 keywords</b>, all in lowercase.</p>
+      <input id="kwSearch" placeholder="Is it a keyword? Type a word" aria-label="Search keywords">
+      <div class="result" id="kwResult">Click a keyword to see its use.</div>
+      <div class="row" id="kwList"></div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <div class="card">
+      <h2>Quick Quiz</h2>
+      <p id="qText"></p>
+      <div class="row" id="qOpts"></div>
+      <div class="result" id="qFeed">Choose an answer.</div>
+      <div class="row">
+        <button id="qNext">Next question</button>
+      </div>
+      <p class="small" id="qScore"></p>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function addButton(parent, label, onClick, cls) {
+  const b = document.createElement('button');
+  b.textContent = label;
+  if (cls) b.className = cls;
+  b.onclick = () => onClick(b);
+  $(parent).appendChild(b);
+  return b;
+}
+function markActive(parent, btn) {
+  [...$(parent).children].forEach(c => c.classList.toggle('active', c === btn));
+}
+function show(id, text, state) {
+  $(id).textContent = text;
+  $(id).className = 'result' + (state ? ' ' + state : '');
+}
+
+/* Tabs */
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
+  markActive('nav', b);
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('show', s.id === b.dataset.t));
+});
+
+/* Character set */
+const range = (a, z) => Array.from({length: z.charCodeAt(0) - a.charCodeAt(0) + 1},
+  (_, i) => String.fromCharCode(a.charCodeAt(0) + i));
+const SPECIAL = [...'!"#%&\'()*+,-./:;<=>?[\\]^_{|}~'];
+const SPACES = [[' ', 'space'], ['\t', '\\t'], ['\n', '\\n'], ['\v', '\\v'], ['\f', '\\f']];
+const groups = {
+  'Uppercase (26)': range('A', 'Z'),
+  'Lowercase (26)': range('a', 'z'),
+  'Digits (10)': range('0', '9'),
+  'Special (29)': SPECIAL,
+  'White space': SPACES.map(s => s[0])
+};
+function label(c) {
+  const s = SPACES.find(x => x[0] === c);
+  return s ? s[1] : c;
+}
+Object.keys(groups).forEach(name => addButton('groups', name, b => {
+  markActive('groups', b);
+  $('charList').innerHTML = '';
+  groups[name].forEach(c => addButton('charList', label(c), btn => {
+    markActive('charList', btn);
+    show('charInfo', `Character: ${label(c)}   |   ASCII code: ${c.charCodeAt(0)}`);
+  }));
+}));
+$('groups').firstChild.click();
+
+function analyse() {
+  const n = {Letters: 0, Digits: 0, 'Special characters': 0, 'White spaces': 0, 'Outside the basic set': 0};
+  for (const c of $('charInput').value) {
+    if (/[A-Za-z]/.test(c)) n.Letters++;
+    else if (/[0-9]/.test(c)) n.Digits++;
+    else if (SPECIAL.includes(c)) n['Special characters']++;
+    else if (/[ \t\n\v\f]/.test(c)) n['White spaces']++;
+    else n['Outside the basic set']++;
+  }
+  show('charCount', Object.entries(n).map(([k, v]) => `${k}: ${v}`).join('  |  '));
+}
+$('charInput').oninput = analyse;
+analyse();
+
+/* Constants */
+function classify(v) {
+  const esc = `\\\\(?:[abfnrtv\\\\'"?]|[0-7]{1,3}|x[0-9a-fA-F]+)`;
+  const suffix = '(?:[uU](?:l|L|ll|LL)?|(?:l|L|ll|LL)[uU]?)?';
+  const is = p => new RegExp('^(?:' + p + ')$').test(v);
+  if (is(`'(?:[^'\\\\\\n]|${esc})'`)) return ['Character constant', 'A single character or escape sequence in single quotes.'];
+  if (is(`"(?:[^"\\\\\\n]|${esc})*"`)) return ['String constant', 'Characters in double quotes, stored with a terminating \\0.'];
+  if (is('[+-]?0[xX][0-9a-fA-F]+' + suffix)) return ['Integer constant (hexadecimal)', 'Starts with 0x or 0X.'];
+  if (is('[+-]?0[0-7]+' + suffix)) return ['Integer constant (octal)', 'Starts with 0 and uses digits 0 to 7.'];
+  if (is('[+-]?(?:0|[1-9][0-9]*)' + suffix)) return ['Integer constant (decimal)', 'A whole number without a decimal point.'];
+  if (is('[+-]?(?:(?:[0-9]+\\.[0-9]*|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+)[fFlL]?'))
+    return ['Floating point constant', 'Has a decimal point or an exponent.'];
+  return null;
+}
+$('constInput').oninput = () => {
+  const v = $('constInput').value.trim();
+  if (!v) return show('constResult', 'Type a value or pick an example.');
+  const r = classify(v);
+  if (r) {
+    const note = /^[+-]/.test(v) ? ' (Strictly, the sign is a unary operator applied to the constant.)' : '';
+    show('constResult', `${r[0]}: ${r[1]}${note}`, 'ok');
+  } else {
+    show('constResult', 'Not a valid C constant. Check for commas, spaces, wrong quotes or wrong digits (such as 09).', 'bad');
+  }
+};
+['100', '017', '0x1A', '3.14', '2.5e3', "'A'", "'\\n'", '"KTU"', '15,000', '09', "'AB'"].forEach(x =>
+  addButton('constEx', x, () => { $('constInput').value = x; $('constInput').oninput(); }));
+$('tryChange').onclick = () =>
+  show('changeResult', 'Compile error: MAX is read-only. A const variable cannot be assigned again. MAX is still 100.', 'bad');
+
+/* Keywords */
+const KEYWORDS = {
+  auto:'Default storage class of local variables', break:'Exits a loop or switch', case:'A branch in a switch',
+  char:'Character data type', const:'Makes an object read-only', continue:'Skips to the next loop iteration',
+  default:'Fallback branch in a switch', do:'Starts a do-while loop', double:'Double precision floating type',
+  else:'Alternative branch of if', enum:'Defines an enumeration', extern:'Declares a variable or function with linkage elsewhere',
+  float:'Single precision floating type', for:'Counting loop', goto:'Jumps to a label',
+  if:'Conditional statement', int:'Integer data type', long:'Long integer type modifier',
+  register:'Hints that a variable should be kept in a register', return:'Returns from a function',
+  short:'Short integer type modifier', signed:'Signed type modifier', sizeof:'Gives the size of a type or object in bytes',
+  static:'Keeps a value between calls, or limits visibility to one file', struct:'Defines a structure',
+  switch:'Multi-way selection', typedef:'Gives a new name to a type', union:'Members share the same memory',
+  unsigned:'Non-negative type modifier', void:'No type or no value', volatile:'Value may change unexpectedly',
+  while:'Loop that tests a condition first'
+};
+const kwButtons = {};
+function pickKeyword(k) {
+  Object.values(kwButtons).forEach(b => b.classList.remove('active'));
+  kwButtons[k].classList.add('active');
+  show('kwResult', `${k}: ${KEYWORDS[k]}.`, 'ok');
+}
+Object.keys(KEYWORDS).forEach(k => kwButtons[k] = addButton('kwList', k, () => pickKeyword(k), 'kw'));
+const isKeyword = w => Object.prototype.hasOwnProperty.call(KEYWORDS, w);
+$('kwSearch').oninput = () => {
+  const w = $('kwSearch').value.trim();
+  Object.entries(kwButtons).forEach(([k, b]) => { b.hidden = !k.startsWith(w.toLowerCase()); b.classList.remove('active'); });
+  if (!w) return show('kwResult', 'Click a keyword to see its use.');
+  if (isKeyword(w)) return pickKeyword(w);
+  const hint = isKeyword(w.toLowerCase()) ? ' Keywords must be written in lowercase.' : '';
+  show('kwResult', `"${w}" is not one of the 32 keywords.${hint}`, 'bad');
+};
+
+/* Identifiers */
+function checkIdentifier(name) {
+  return [
+    ['Begins with a letter or underscore', /^[A-Za-z_]/.test(name)],
+    ['Contains only letters, digits and underscore', /^[A-Za-z0-9_]+$/.test(name)],
+    ['Is not a keyword', !isKeyword(name)]
+  ];
+}
+$('idInput').oninput = () => {
+  const name = $('idInput').value;
+  if (!name) return show('idResult', 'The rules will be checked as you type.');
+  const rules = checkIdentifier(name);
+  const valid = rules.every(r => r[1]);
+  show('idResult', valid ? 'Valid identifier' : 'Invalid identifier', valid ? 'ok' : 'bad');
+  const ul = document.createElement('ul');
+  rules.forEach(([text, pass]) => {
+    const li = document.createElement('li');
+    li.textContent = (pass ? '✔ ' : '✘ ') + text;
+    ul.appendChild(li);
+  });
+  $('idResult').appendChild(ul);
+  if (valid && name.startsWith('_')) {
+    const p = document.createElement('div');
+    p.textContent = 'Tip: names starting with an underscore are often reserved for the system, so avoid them.';
+    $('idResult').appendChild(p);
+  }
+};
+['total_marks', '_count', 'num1', '1num', 'roll no', 'float', 'Float', 'a-b', 'price$'].forEach(x =>
+  addButton('idEx', x, () => { $('idInput').value = x; $('idInput').oninput(); }));
+
+/* Quiz */
+const QUIZ = [
+  ['Which is a valid identifier?', ['2sum', 'sum_2', 'sum-2', 'int'], 1, 'It starts with a letter and uses only letters, digits and underscore.'],
+  ['What type of constant is 075?', ['Decimal', 'Octal', 'Hexadecimal', 'Floating point'], 1, 'A leading 0 makes it octal.'],
+  ['Which is a keyword?', ['main', 'printf', 'sizeof', 'Int'], 2, 'main and printf are identifiers, and C is case sensitive.'],
+  ['Which is a character constant?', ['"x"', 'x', "'x'", "'xy'"], 2, 'A character constant is one character in single quotes.'],
+  ['Which is NOT in the basic C character set?', ['#', '~', '_', '@'], 3, '@ is not part of the basic source character set.']
+];
+let q = 0, score = 0, done = 0;
+function loadQuestion() {
+  const [text, opts, ans, why] = QUIZ[q];
+  let answered = false;
+  $('qText').textContent = `Q${q + 1}. ${text}`;
+  $('qOpts').innerHTML = '';
+  show('qFeed', 'Choose an answer.');
+  opts.forEach((o, i) => addButton('qOpts', o, btn => {
+    if (answered) return;
+    answered = true;
+    done++;
+    if (i === ans) score++;
+    markActive('qOpts', btn);
+    show('qFeed', (i === ans ? 'Correct! ' : `Not quite. Answer: ${opts[ans]}. `) + why, i === ans ? 'ok' : 'bad');
+    $('qScore').textContent = `Score: ${score} / ${done}`;
+  }));
+}
+$('qNext').onclick = () => {
+  q = (q + 1) % QUIZ.length;
+  if (q === 0) { score = done = 0; $('qScore').textContent = ''; }
+  loadQuestion();
+};
+loadQuestion();
+</script>
+</body>
+</html>
